@@ -199,6 +199,11 @@ class HardwareManager {
         if (this.currentPort !== port) return;
         if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
         invalidate('Scale disconnected. Reconnecting automatically.');
+        // Retire this port before the retry. Late data or another close from
+        // the same handle must not repopulate the till or repeat the warning.
+        this.currentPort = null;
+        this.lastData = '';
+        this.lastReadingAt = 0;
         if (!this.deliberateDisconnect) this.scheduleReconnect(portPath);
       });
       await new Promise((resolve, reject) => {
