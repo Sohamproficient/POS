@@ -14276,6 +14276,7 @@ PosnicPro.sales.readWeightFromMachine = async function () {
         return;
     }
     try {
+        const initialQuantity = targetInput.value;
         // Prefer a settled reading from the scale. The live display shows every
         // frame including mid-swing values, so reading it directly can bill the
         // customer for a weight the load never actually rested at.
@@ -14285,6 +14286,10 @@ PosnicPro.sales.readWeightFromMachine = async function () {
         } catch (e) {
             console.warn('[weight] live read failed:', e);
         }
+
+        // The cashier can type a quantity while the scale is settling or
+        // reconnecting. A pending read must not undo that edit.
+        if (targetInput.value !== initialQuantity) return;
 
         if (!weight || weight <= 0 || isNaN(weight)) {
             // Amber rather than red, and it says what the till did. The scale
